@@ -1,0 +1,22 @@
+services:
+  bot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: discord-bot
+    env_file:
+      - .env
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    command: >
+      /bin/sh -c "
+      echo '⏳ Waiting for database to be reachable...';
+      for i in $(seq 1 30); do
+        npx prisma db pull && break || echo 'Retrying DB connection... ($i)';
+        sleep 2;
+      done;
+      echo '🚀 Running Prisma migrations...';
+      npx prisma migrate deploy;
+      echo '✨ Starting bot...';
+      exec npm start"

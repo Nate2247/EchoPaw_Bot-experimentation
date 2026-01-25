@@ -1,0 +1,133 @@
+// ----------------------
+// Database Connection
+// ----------------------
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// ----------------------
+// Echo Dens
+// ----------------------
+model EchoDens {
+  id        Int    @id @default(autoincrement())
+  guildId   String
+  channelId String
+
+  @@unique([guildId, channelId])
+}
+
+// ----------------------
+// Global Pre-Defined Clans
+// ----------------------
+model GlobalClan {
+  id        Int          @id @default(autoincrement())
+  name      String       @unique @db.Citext
+  createdAt DateTime     @default(now())
+
+  // serverClans relation is valid
+  serverClans ServerClan[]
+}
+
+
+// ----------------------
+// Server-Specific Clans
+// ----------------------
+model ServerClan {
+  id           Int          @id @default(autoincrement())
+  guildId      String
+  customName   String?      @db.Citext
+  isCustom     Boolean      @default(true)
+  globalClanId Int?
+  globalClan   GlobalClan?  @relation(fields: [globalClanId], references: [id], onDelete: SetNull)
+  cats         Cat[]
+
+  createdAt    DateTime     @default(now())
+
+  @@index([guildId])
+  @@unique([guildId, globalClanId])
+  @@unique([guildId, customName])
+}
+
+
+// ----------------------
+// Guild Settings
+// ----------------------
+model GuildSettings {
+  id               Int      @id @default(autoincrement())
+  guildId          String   @unique
+  
+  // Toggles
+  useGlobalClans   Boolean  @default(true)
+  useGlobalRoles   Boolean  @default(true)
+
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+// ----------------------
+// Global Cat Roles
+// ----------------------
+model GlobalCatRole {
+  id          Int       @id @default(autoincrement())
+  name        String    @unique
+  description String?
+  createdAt   DateTime  @default(now())
+
+  serverRoles ServerCatRole[]
+}
+
+// ----------------------
+// Server-Specific Cat Roles
+// ----------------------
+model ServerCatRole {
+  id            String        @id @default(cuid())
+  guildId       String
+  roleName      String
+  description   String?
+  globalRoleId  Int?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  globalRole GlobalCatRole? @relation(fields: [globalRoleId], references: [id], onDelete: SetNull)
+  cats       Cat[]           @relation("CatRoleRelation")
+
+  @@unique([guildId, roleName])
+}
+
+
+// ----------------------
+// Cats
+// ----------------------
+model Cat {
+  id          String        @id @default(cuid())
+  userId      String
+  guildId     String
+
+  clanId      Int?
+  clan        ServerClan?   @relation(fields: [clanId], references: [id], onDelete: SetNull)
+
+  roleId      String?
+  role        ServerCatRole? @relation("CatRoleRelation", fields: [roleId], references: [id], onDelete: SetNull)
+
+  name        String
+  age         Int
+  sex         String
+  gender      String
+  description String?  @db.VarChar(4000)
+  lives       Int?
+  aging       Boolean? @default(true)
+  doubleAging Boolean? @default(false)
+  npc         Boolean? @default(false)
+  deceased    Boolean? @default(false)
+  retired     Boolean? @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([guildId, userId])
+}
+

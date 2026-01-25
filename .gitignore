@@ -1,0 +1,70 @@
+# =========================
+# Node modules
+# =========================
+node_modules/
+
+# npm / pnpm / yarn logs
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# =========================
+# Environment variables
+# =========================
+.env*
+.env.local
+.env.*.local
+
+# =========================
+# Logs & runtime data
+# =========================
+logs/
+*.log
+*.log.*
+pids/
+*.pid
+*.seed
+
+# =========================
+# OS / Editor files
+# =========================
+.DS_Store
+Thumbs.db
+.vs/
+.idea/
+.vscode/
+*.sublime-workspace
+*.sublime-project
+*.user
+*.suo
+*.sdf
+*.opensdf
+*.cachefile
+
+# =========================
+# Build / Output
+# =========================
+dist/
+build/
+
+# =========================
+# Prisma / Database
+# =========================
+src/prisma/migrations/
+src/prisma/dev.db
+src/generated/prisma/
+*.sqlite
+*.db
+*.dump
+
+# PostgreSQL local dumps (optional)
+*.sql
+*.backup
+*.bak
+pgdata/
+
+# =========================
+# Misc
+# =========================
+coverage/
+.cache/
