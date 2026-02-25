@@ -5,7 +5,7 @@ import { Collection } from 'discord.js';
 
 /**
  * Load all commands into client.commands and return an array for deployment
- * Supports TopLevel, Aggregate and Server folders
+ * Supports TopLevel and Aggregate folders
  */
 export async function loadCommands(baseDir, client) {
     if (!client.commands || !(client.commands instanceof Collection)) {
@@ -37,17 +37,6 @@ export async function loadCommands(baseDir, client) {
             await loadCommandFile(indexFile, client, loadedCommandNames, cmdsForDeploy);
         }
     }
-
-    // ---- SERVER ----
-    const serverDir = path.join(baseDir, 'Server');
-    if (fs.existsSync(serverDir)) {
-        const serverFiles = fs.readdirSync(serverDir).filter(f => f.endsWith('.js'));
-        for (const file of serverFiles) {
-            const filePath = path.join(serverDir, file);
-            await loadCommandFile(filePath, client, loadedCommandNames, cmdsForDeploy);
-        }
-    }
-
     return cmdsForDeploy;
 }
 

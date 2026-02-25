@@ -1,6 +1,6 @@
 import { SlashCommandBuilder, PermissionsBitField } from 'discord.js';
-import { messages } from '../../core/messages.js';
-import { seedGlobalClans } from '../../../prisma/seedGlobal.js';
+import { messages } from 'messages.js';
+import { seedGlobalClans } from '../../../../prisma/seedGlobal.js';
 import { getGuildSettings, findServerClanWithCats, deleteServerClanById, setGlobalClansVisibility } from '../../repos/clanRepo.js';
 
 export const data = new SlashCommandBuilder()
